@@ -1,24 +1,24 @@
 # Add an anonymous base-model seat
 
-Start with a fresh, stopped Foundation clone. This example adds a second seat called Raw beside Shell. Raw uses Bun and the raw-completion program in [base-model-harness](https://github.com/CMZN-Consulting/base-model-harness). Start your own llama.cpp server and choose its model before opening the seat.
+Start from a fresh, stopped Foundation clone. This example adds a Raw seat beside Shell. Raw uses the `local-base` seat adapter distributed with [base-model-harness](https://github.com/CMZN-Consulting/base-model-harness/tree/d3fe1286a5797ea39188dcd915df13d2fc1cf3a9). The same harness also runs independently with `bun run raw-complete`.
 
-From the Foundation clone, set `RAW_COMPLETE_SCRIPT` to the path of `src/runner/raw-complete.ts` in your harness checkout. Set `MODEL_ENDPOINT` to the llama.cpp server origin, for example `http://127.0.0.1:8080`. Then run:
+Install Python 3 for adapter validation. Make Bun 1.3 or later available on the path from which you start Foundation. Set `BASE_MODEL_HARNESS` to an unpacked harness checkout containing `bin/workplace-adapt-raw` and its sibling `workplace-adapt-raw.json`. Set `MODEL_ENDPOINT` to your llama.cpp server origin, for example `http://127.0.0.1:8080`. The server operator chooses the model. Run the following commands from the Foundation clone.
 
 ```sh
 (
   set -eu
-  : "${RAW_COMPLETE_SCRIPT:?Set RAW_COMPLETE_SCRIPT to the harness entrypoint}"
+  : "${BASE_MODEL_HARNESS:?Set BASE_MODEL_HARNESS to the harness checkout}"
   : "${MODEL_ENDPOINT:?Set MODEL_ENDPOINT to the server origin}"
-  runtime=$(realpath -e -- "$(command -v bun)")
-  script=$(realpath -e -- "$RAW_COMPLETE_SCRIPT")
-  test -x "$runtime"
-  test -f "$script"
+  command -v bun >/dev/null
+  adapter=$(realpath -e -- "$BASE_MODEL_HARNESS/bin/workplace-adapt-raw")
+  test -x "$adapter"
+  test -f "$adapter.json"
   seat='config/programs/OFFICE[home]/ROOM[main]/SEAT[raw]'
   for path in config/programs/KINDS.typify config/programs/HARNESSES.typify "$seat" seats/raw; do
     if test -e "$path"; then echo "Use a fresh clone; $path already exists." >&2; exit 1; fi
   done
-  argv=$(jq -cn --arg runtime "$runtime" --arg script "$script" --arg endpoint "$MODEL_ENDPOINT" \
-    '[$runtime, $script, "--endpoint", $endpoint, "--max-tokens", "64"]')
+  argv=$(jq -cn --arg adapter "$adapter" --arg endpoint "$MODEL_ENDPOINT" \
+    '[$adapter, "--workplace-seat-v1", "--endpoint", $endpoint, "--max-tokens", "64"]')
   mkdir -p "$seat/run" seats/raw
   printf '%s\n' 'kind : reader' > config/programs/KINDS.typify
   printf 'local-base : %s\n' "$argv" > config/programs/HARNESSES.typify
@@ -28,6 +28,6 @@ From the Foundation clone, set `RAW_COMPLETE_SCRIPT` to the path of `src/runner/
 )
 ```
 
-Run `./workplace plan`, `./workplace build`, and `./workplace up foundation`. Open `./terminal` and select Raw. The site assigns the `reader` kind to this seat. The `local-base` selection tells the frame to launch the exact argument vector from `HARNESSES.typify`. Absolute executable and script paths work from the seat's own working directory, including paths with spaces. Edit the numeric argument to set a different generation limit.
+Run `./workplace plan`, `./workplace build`, and `./workplace up foundation`. Open `./terminal` and select Raw. The catalog binds the site’s `local-base` selection to the adapter executable and its v1 calling convention. The adapter starts the raw client in the seat's working directory. Shell keeps its direct Bash command.
 
-`./workplace status foundation` reports whether the pane process is running. Inside Raw, the client checks the selected server's `/health` route and displays its result. It requests a completion only after you enter a prompt. Each line is a separate raw completion with no conversation history. If the endpoint is unavailable, the client reports it in the pane and rechecks on the next prompt. Shell still opens Bash.
+`./workplace status foundation` reports whether each pane process is running. Inside Raw, the client checks the selected server’s `/health` route. Each nonempty line you enter requests one independent completion. A failed health check is printed in the pane and the next prompt retries the endpoint. Raw takes operator input and provides no automated mail or approval interface.

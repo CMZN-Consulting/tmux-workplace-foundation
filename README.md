@@ -112,11 +112,13 @@ printf '%s\n' \
 
 `status` shows `ok      seat/Middle` as before. From Terminal, hold Ctrl and tap b twice, then release Ctrl and press n. This moves to the next window, Side, where Middle now sits alone.
 
-For an example using a named harness, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
+For a seat that launches a raw model harness through its dedicated adapter, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
 
 ## Adding a published office
 
-Install Python 3 for office imports. Brainstorm Matrix and Simulation Matrix each publish a `workplace/` directory. Copy the chosen export into `config/offices/brainstorm/` or `config/offices/simulation/`, then add its source and destination floor to the `offices` array in `config/workplace.json`. The two exports can share the Foundation floor with Home. Each matrix README gives the method checkout path, the required agent kind and the steps for connecting its seats. [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md) · [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
+Install Python 3 for office imports. Brainstorm Matrix and Simulation Matrix each publish a `workplace/` directory. Copy the chosen export into `config/offices/brainstorm/` or `config/offices/simulation/`, then add its source and destination floor to the `offices` array in `config/workplace.json`. Each matrix README gives the method checkout path, the required agent kind and the steps for connecting its seats. [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md) · [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
+
+An exported agent seat must select a dedicated adapter to run in this starter. For the earlier Matrix exports that launch Claude directly, use the preceding Foundation revision. [Foundation at 6c78b09](https://github.com/CMZN-Consulting/tmux-workplace-foundation/tree/6c78b09ccc220ef37802a91de51b53f194c31c80)
 
 ## The stop
 
@@ -154,7 +156,8 @@ The floor names its configuration file in `config/workplace.json`. The outer Ter
 | `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools          |
 | `LICENSE`                                                                | Apache License 2.0                                                     |
 | `examples/raw-completion.md`                                             | Adds an optional raw-completion seat beside Shell                      |
-| `tests/raw-completion.sh`                                                | Exercises the optional seat in a disposable clone with a dummy harness |
+| `tests/raw-completion.sh`                                                | Exercises the raw adapter, harness and shell in a disposable workplace |
+| `tests/raw-endpoint.py`                                                  | Serves and records the loopback HTTP calls for the raw seat test       |
 | `scripts/format-site.py`                                                 | Runs the formatter against the assembled site and its tracked files    |
 | `tests/format-site.sh`                                                   | Checks formatting and failure handling with a second seat              |
 

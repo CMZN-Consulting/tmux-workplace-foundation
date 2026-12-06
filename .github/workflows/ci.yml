@@ -131,9 +131,20 @@ jobs:
           test ! -e config/BUILD || { echo "::error::config/BUILD is still there"; exit 1; }
           grep -Fxq 'STARTER_TEST=unused-fixture-value' config/.env
           test "$(stat -c %a config/.env)" = 600
-      - name: Run the optional harness example with a dummy program
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.5"
+      - name: Run the documented raw seat through its published adapter
         working-directory: ${{ runner.temp }}/fresh
-        run: bash tests/raw-completion.sh
+        env:
+          BASE_MODEL_HARNESS: ${{ runner.temp }}/base-model-harness
+          HARNESS_COMMIT: d3fe1286a5797ea39188dcd915df13d2fc1cf3a9
+        run: |
+          git init --quiet "$BASE_MODEL_HARNESS"
+          git -C "$BASE_MODEL_HARNESS" fetch --quiet --depth=1 https://github.com/CMZN-Consulting/base-model-harness "$HARNESS_COMMIT"
+          git -C "$BASE_MODEL_HARNESS" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$BASE_MODEL_HARNESS" rev-parse HEAD)" = "$HARNESS_COMMIT"
+          bash tests/raw-completion.sh
 
   pins:
     name: T2 the layers and the frame's version

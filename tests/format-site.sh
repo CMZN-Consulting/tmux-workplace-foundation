@@ -11,7 +11,13 @@ ln -s -- "$repo/frame" "$tmp/frame"
 cd -- "$tmp"
 # Use the documented named-harness seat. Its Start line reads two enclosing programs.
 export FORMATTER_TYPIFY_SOURCE=${FORMATTER_TYPIFY_SOURCE:-"$repo/.tools/typify"}
-export RAW_COMPLETE_SCRIPT="$repo/scripts/format-site.py" MODEL_ENDPOINT=http://127.0.0.1:8080
+# Formatting inspects the declarations and never starts the seat.
+export BASE_MODEL_HARNESS="$tmp/format-harness" MODEL_ENDPOINT=http://127.0.0.1:8080
+mkdir -p "$BASE_MODEL_HARNESS/bin"
+adapter=$BASE_MODEL_HARNESS/bin/workplace-adapt-raw
+printf '%s\n' '#!/usr/bin/env bash' 'exit 1' > "$adapter"
+chmod +x "$adapter"
+printf '%s\n' '{"api":1,"harness":"local-base","capabilities":{"mail":"manual","readiness":"process","approvals":"none"}}' > "$adapter.json"
 sed -n '/^```sh$/,/^```$/{/^```/!p;}' "$repo/examples/raw-completion.md" > setup.sh
 bash setup.sh
 second='config/programs/OFFICE[home]/ROOM[main]/SEAT[raw]'
