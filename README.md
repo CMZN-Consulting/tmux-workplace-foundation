@@ -38,6 +38,14 @@ Now plan the workplace, build it, start it and ask how it is:
 
 Open `./terminal` from an ordinary terminal window to start or rejoin Terminal. For a headless start, run `./terminal --detached`. Press Ctrl-b, then d to detach the outer client. To send a tmux prefix to the floor, press Ctrl-b, then b. Stopping the floor closes its attached client and the starter's outer session. The pane runs with the operator's ordinary user permissions.
 
+## Site settings and mail history
+
+The site root in this starter is `config/`, the directory containing `workplace.json`. Shell works with no credentials or settings file. To set private defaults, create `config/.env` with `(umask 077 && touch config/.env) && chmod 600 config/.env`. Enter one literal `NAME=value` per line. Git ignores this file.
+
+On a site with mail enabled, the frame starts and stops the carrier with the floor. A fresh build creates the archive at `config/comms/`, beside `config/BUILD/`. Rebuilding preserves mail history. To choose another directory, set `WORKPLACE_COMMS_DIR=team-mail` in `config/.env` **before the first mail-enabled build** and add `/config/team-mail/` to your own `.gitignore`. Existing workplaces keep their registered archive. To back up a running site's delivery state, stop the floors and follow the frame’s instructions for saving the archive, state directory and any physical client mailboxes. [Mail storage and backup](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/comms.md)
+
+For a seat configured to use a provider API key, its `RUNTIME.typify` declares `auth : claude-api`, `auth : codex-api`, or `auth : agy-api`. These declarations request `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and `GEMINI_API_KEY`, respectively. Enable the frame’s Runtime layer and configure the seat’s view before using these declarations. Supply the selected value through the private site defaults or a narrower runtime setting. Seats using their existing CLI sign-in can keep that mode. The starter’s shell runs with the operator’s file permissions, so use an enforced floor when seats need filesystem isolation. [Runtime settings](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/homes-runtime.md)
+
 ## Three examples
 
 Run the examples in order, each after the one before, in the folder `my-workplace` and in the terminal where you ran the start, after leaving tmux. To see a result, open `./terminal` again.
@@ -105,6 +113,10 @@ printf '%s\n' \
 `status` shows `ok      seat/Middle` as before. From Terminal, press Ctrl-b, then b, then n to move to the next window, Side, where Middle now sits alone.
 
 For an example using a named harness, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
+
+## Adding a published office
+
+Install Python 3 for office imports. Brainstorm Matrix and Simulation Matrix each publish a `workplace/` directory. Copy the chosen export into `config/offices/brainstorm/` or `config/offices/simulation/`, then add its source and destination floor to the `offices` array in `config/workplace.json`. The two exports can share the Foundation floor with Home. Each matrix README gives the method checkout path, the required agent kind and the steps for connecting its seats. [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md) · [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
 
 ## The stop
 

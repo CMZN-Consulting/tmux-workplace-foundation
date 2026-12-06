@@ -15,6 +15,21 @@ export RAW_COMPLETE_SCRIPT="$repo/scripts/format-site.py" MODEL_ENDPOINT=http://
 sed -n '/^```sh$/,/^```$/{/^```/!p;}' "$repo/examples/raw-completion.md" > setup.sh
 bash setup.sh
 second='config/programs/OFFICE[home]/ROOM[main]/SEAT[raw]'
+# Two exports append to the local structure in the assembled copy. Their source
+# stays in separate packages after the formatter writes the site.
+cp config/programs/STRUCTURE.typify local-structure
+for office in north south; do
+  root="config/offices/$office"
+  seat="OFFICE[$office]/ROOM[desk]/SEAT[shell]"
+  mkdir -p "$root/$seat/run"
+  printf '%s\n' "office : $office = $office" "room : $office / desk = Desk : tiled" \
+    "seat : $office Shell = $office / desk / shell" > "$root/STRUCTURE.typify"
+  cp "$root/STRUCTURE.typify" "$office-structure"
+  printf '%s\n' 'agent : none' 'directory : seats/shell' > "$root/$seat/DIRECTORIES.typify"
+  printf '%s\n' 'command: ["bash"]' > "$root/$seat/run/START.typify"
+done
+jq '.offices = ["north", "south"] | .offices |= map({source: ("offices/" + .), floor: "foundation"})' \
+  config/workplace.json > manifest && mv manifest config/workplace.json
 printf '%s\n' '{"fixture":true}' > package.json
 mkdir -p config/domain
 mv -- config/layers/Host.typify config/domain/Host.typify
@@ -62,6 +77,12 @@ mv -- bindings-saved config/programs/HARNESSES.typify
 python3 scripts/format-site.py write
 cmp -- reference "$header"
 grep -Fxq 'harness : local-base' "$second/run/START.typify"
+cmp local-structure config/programs/STRUCTURE.typify
+for office in north south; do
+  root="config/offices/$office"
+  cmp "$office-structure" "$root/STRUCTURE.typify"
+  grep -Fxq 'command : ["bash"]' "$root/OFFICE[$office]/ROOM[desk]/SEAT[shell]/run/START.typify"
+done
 python3 scripts/format-site.py check
 cmp -- original-index .git/index
 cmp -- expected-index hook-index

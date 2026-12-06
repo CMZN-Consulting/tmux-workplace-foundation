@@ -1,6 +1,9 @@
 # Written by ./workplace plan and ./workplace build; they name paths of this machine.
 /config/PLAN/
 /config/BUILD/
+# Private site settings and the default persistent mail archive.
+/config/.env
+/config/comms/
 # The frame that ./workplace fetches at its pinned commit.
 /frame/
 /frame.partial/

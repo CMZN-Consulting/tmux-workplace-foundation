@@ -77,7 +77,11 @@ jobs:
           echo "$PWD/reader/typify/bin" >> "$GITHUB_PATH"
       - name: F1 plan
         working-directory: ${{ runner.temp }}/fresh
-        run: ./workplace plan
+        run: |
+          git check-ignore -q -- config/.env
+          git check-ignore -q -- config/comms/mailboxes/Shell/in/example.md
+          (umask 077 && printf '%s\n' 'STARTER_TEST=unused-fixture-value' > config/.env)
+          ./workplace plan
       - name: F1 build
         working-directory: ${{ runner.temp }}/fresh
         run: ./workplace build
@@ -125,6 +129,8 @@ jobs:
           git status --porcelain | tee "$RUNNER_TEMP/porcelain.txt"
           test ! -s "$RUNNER_TEMP/porcelain.txt" || { echo "::error::the clone differs from what git holds"; exit 1; }
           test ! -e config/BUILD || { echo "::error::config/BUILD is still there"; exit 1; }
+          grep -Fxq 'STARTER_TEST=unused-fixture-value' config/.env
+          test "$(stat -c %a config/.env)" = 600
       - name: Run the optional harness example with a dummy program
         working-directory: ${{ runner.temp }}/fresh
         run: bash tests/raw-completion.sh

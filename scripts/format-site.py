@@ -128,7 +128,7 @@ def checked_tree(reader, declarations, site):
     ]
 
 
-def site_outputs(site, formatter, reader, layers, programs, originals):
+def site_outputs(site, formatter, reader, layers, programs, fragments, originals):
     # The reader formats each nonblank line in place and compresses blank runs. Record the
     # layer bounds in nonblank lines so a rewritten assembled file can be split back safely.
     spans = []
@@ -176,7 +176,24 @@ def site_outputs(site, formatter, reader, layers, programs, originals):
         else:
             outputs[layer] = HEADER
         start += count
-    outputs.update({p: (site / p.relative_to(CONFIG)).read_bytes() for p in programs})
+    for assembled, source in programs.items():
+        data = (site / assembled.relative_to(CONFIG)).read_bytes()
+        if fragments and assembled == CONFIG / "programs/STRUCTURE.typify":
+            # The frame appends each export in order and gives its first line a floor.
+            # Write each piece to its own source. A second build must mount it just once.
+            lines = data.splitlines(keepends=True)
+            for fragment, floor in reversed(fragments):
+                count = len(originals[fragment].splitlines())
+                block = lines[-count:]
+                del lines[-count:]
+                mount = f" : {floor}\n".encode()
+                if len(block) != count or not block[0].endswith(mount):
+                    raise ValueError(f"{fragment}: cannot recover its mounted office")
+                block[0] = block[0].removesuffix(mount) + b"\n"
+                outputs[fragment] = b"".join(block)
+            data = b"".join(lines)
+        if source is not None:
+            outputs[source] = data
     return outputs
 
 
@@ -231,21 +248,19 @@ def format_tree(mode):
             shutil.copymode(source, target)
         if CONFIG / "workplace.json" not in originals:
             raise ValueError("config/workplace.json must be a tracked regular file")
-        layers = [
-            CONFIG / p
-            for p in json.loads(originals[CONFIG / "workplace.json"])["layers"]
-        ]
+        manifest = json.loads(originals[CONFIG / "workplace.json"])
+        layers = [CONFIG / p for p in manifest["layers"]]
         if len(set(layers)) != len(layers) or any(p not in originals for p in layers):
             raise ValueError(
                 "each selected layer must name a unique tracked regular file"
             )
-        programs = [
-            p
+        programs = {
+            p: p
             for p in originals
             if p.is_relative_to(CONFIG / "programs")
             and p.suffix == ".typify"
             and p not in layers
-        ]
+        }
 
         frame = ROOT / "frame/bin/workplace"
         if not frame.is_file():
@@ -262,8 +277,25 @@ def format_tree(mode):
             general,
             env=scratch_env(),
         )
+        # assemble() validated the manifest and the complete tracked export packages.
+        fragments = []
+        for office in manifest.get("offices", []):
+            root = CONFIG / office["source"]
+            fragment = root / "STRUCTURE.typify"
+            fragments.append((fragment, office["floor"]))
+            for source in originals:
+                if source != fragment and source.is_relative_to(root):
+                    programs[CONFIG / "programs" / source.relative_to(root)] = source
+        if fragments:
+            programs.setdefault(CONFIG / "programs/STRUCTURE.typify", None)
         outputs = site_outputs(
-            assembled / "tree", formatter, reader, layers, programs, originals
+            assembled / "tree",
+            formatter,
+            reader,
+            layers,
+            programs,
+            fragments,
+            originals,
         )
         for path in outputs:
             (general / path).unlink()
