@@ -116,9 +116,9 @@ For a seat that launches a raw model harness through its dedicated adapter, see 
 
 ## Adding a published office
 
-Install Python 3 for office imports. Brainstorm Matrix and Simulation Matrix each publish a `workplace/` directory. Copy the chosen export into `config/offices/brainstorm/` or `config/offices/simulation/`, then add its source and destination floor to the `offices` array in `config/workplace.json`. Each matrix README gives the method checkout path, the required agent kind and the steps for connecting its seats. [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md) · [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
+Brainstorm Matrix and Simulation Matrix each publish a `workplace/` export alongside their standalone method. Both can run on Foundation with one site binding for the packaged Claude adapter. The example installs both offices beside Shell and keeps each role’s model, effort, tools and startup prompt. [Add the two Matrix offices](examples/matrix-offices.md) · [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md)
 
-An exported agent seat must select a dedicated adapter to run in this starter. For the earlier Matrix exports that launch Claude directly, use the preceding Foundation revision. [Foundation at 6c78b09](https://github.com/CMZN-Consulting/tmux-workplace-foundation/tree/6c78b09ccc220ef37802a91de51b53f194c31c80)
+For the earlier Matrix exports that launch Claude directly, use the matching [Foundation revision and guide](https://github.com/CMZN-Consulting/tmux-workplace-foundation/tree/6c78b09ccc220ef37802a91de51b53f194c31c80).
 
 ## The stop
 
@@ -135,31 +135,33 @@ When you are done, stop the workplace and clear its build:
 
 The floor names its configuration file in `config/workplace.json`. The outer Terminal reads its own configuration when it starts. Sites can use the same floor settings. The site source contains the plan. Hostnames, SSH identities and the choice of headquarters belong to the workplace inventory.
 
-| File                                                                     | Purpose                                                                |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `workplace`                                                              | Fetches and checks the pinned frame, then runs the requested command   |
-| `terminal`                                                               | Opens or rejoins the outer Terminal server                             |
-| `config/workplace.json`                                                  | Declares the Foundation floor and its language layers                  |
-| `config/floors/foundation.tmux.conf`                                     | tmux settings for Foundation                                           |
-| `config/terminal/terminal.tmux.conf`                                     | tmux settings for Terminal                                             |
-| `config/layers/Structure.typify`                                         | The syntax for offices on floors, rooms and seats                      |
-| `config/layers/Host.typify`                                              | The syntax for floors, environment and seat commands                   |
-| `config/layers/Agents.typify`                                            | The pinned frame’s seat directory and agent declarations               |
-| `config/programs/STRUCTURE.typify`                                       | Home, Main and Shell                                                   |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/DIRECTORIES.typify` | Selects the shell’s directory                                          |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify`   | Starts Bash                                                            |
-| `seats/shell/.keep`                                                      | Keeps the seat’s empty starting directory in Git                       |
-| `README.md`                                                              | Setup and customization                                                |
-| `.github/workflows/ci.yml`                                               | Tests the site on two tmux versions and runs these examples            |
-| `package.json`                                                           | Formatter commands and dependency                                      |
-| `bun.lock`                                                               | Pinned formatter dependencies                                          |
-| `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools          |
-| `LICENSE`                                                                | Apache License 2.0                                                     |
-| `examples/raw-completion.md`                                             | Adds an optional raw-completion seat beside Shell                      |
-| `tests/raw-completion.sh`                                                | Exercises the raw adapter, harness and shell in a disposable workplace |
-| `tests/raw-endpoint.py`                                                  | Serves and records the loopback HTTP calls for the raw seat test       |
-| `scripts/format-site.py`                                                 | Runs the formatter against the assembled site and its tracked files    |
-| `tests/format-site.sh`                                                   | Checks formatting and failure handling with a second seat              |
+| File                                                                     | Purpose                                                                  |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `workplace`                                                              | Fetches and checks the pinned frame, then runs the requested command     |
+| `terminal`                                                               | Opens or rejoins the outer Terminal server                               |
+| `config/workplace.json`                                                  | Declares the Foundation floor and its language layers                    |
+| `config/floors/foundation.tmux.conf`                                     | tmux settings for Foundation                                             |
+| `config/terminal/terminal.tmux.conf`                                     | tmux settings for Terminal                                               |
+| `config/layers/Structure.typify`                                         | The syntax for offices on floors, rooms and seats                        |
+| `config/layers/Host.typify`                                              | The syntax for floors, environment and seat commands                     |
+| `config/layers/Agents.typify`                                            | The pinned frame’s seat directory and agent declarations                 |
+| `config/programs/STRUCTURE.typify`                                       | Home, Main and Shell                                                     |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/DIRECTORIES.typify` | Selects the shell’s directory                                            |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify`   | Starts Bash                                                              |
+| `seats/shell/.keep`                                                      | Keeps the seat’s empty starting directory in Git                         |
+| `README.md`                                                              | Setup and customization                                                  |
+| `.github/workflows/ci.yml`                                               | Tests the site on two tmux versions and runs these examples              |
+| `package.json`                                                           | Formatter commands and dependency                                        |
+| `bun.lock`                                                               | Pinned formatter dependencies                                            |
+| `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools            |
+| `LICENSE`                                                                | Apache License 2.0                                                       |
+| `examples/matrix-offices.md`                                             | Adds two Matrix offices with one shared Claude adapter                   |
+| `examples/raw-completion.md`                                             | Adds an optional raw-completion seat beside Shell                        |
+| `tests/matrix-offices.py`                                                | Starts both office exports and checks every native role argument in tmux |
+| `tests/raw-completion.sh`                                                | Exercises the raw adapter, harness and shell in a disposable workplace   |
+| `tests/raw-endpoint.py`                                                  | Serves and records the loopback HTTP calls for the raw seat test         |
+| `scripts/format-site.py`                                                 | Runs the formatter against the assembled site and its tracked files      |
+| `tests/format-site.sh`                                                   | Checks formatting and failure handling with a second seat                |
 
 ## Formatting
 

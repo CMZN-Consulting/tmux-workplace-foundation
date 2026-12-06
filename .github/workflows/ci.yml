@@ -162,6 +162,8 @@ jobs:
       - name: F2 the agent layer matches the pinned frame and both server configs are in the site
         run: |
           cmp config/layers/Agents.typify frame/layers/Agents.typify
+          diff -u <(sed -n '/^declare : Harnesses$/,$p' frame/layers/Host.typify) \
+            <(sed -n '/^declare : Harnesses$/,$p' config/layers/Host.typify)
           test "$(jq -r '.floors[].conf' config/workplace.json)" = floors/foundation.tmux.conf
           test -f config/floors/foundation.tmux.conf
           test -f config/terminal/terminal.tmux.conf
@@ -339,6 +341,10 @@ jobs:
           EOF
           cd readme
           bash -c 'source "$RUNNER_TEMP/checks.sh"; source "$RUNNER_TEMP/readme.sh"'
+      - name: Run both office exports in live panes with a Claude stand-in
+        run: |
+          export PATH="$RUNNER_TEMP/readme/my-workplace/reader/typify/bin:$PATH"
+          python3 tests/matrix-offices.py
 
   layout:
     name: T5 the formatter
