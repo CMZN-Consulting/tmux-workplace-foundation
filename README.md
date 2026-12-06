@@ -36,7 +36,7 @@ Now plan the workplace, build it, start it and ask how it is:
 - `up foundation` starts the Foundation floor with its office, room and shell.
 - `status foundation` shows `ok      session/home` and `ok      seat/Shell`.
 
-Open `./terminal` from an ordinary terminal window to start or rejoin Terminal. For a headless start, run `./terminal --detached`. Press Ctrl-b, then d to detach the outer client. To send a tmux prefix to the floor, press Ctrl-b, then b. Stopping the floor closes its attached client and the starter's outer session. The pane runs with the operator's ordinary user permissions.
+Open `./terminal` from an ordinary terminal window to start or rejoin Terminal. For a headless start, run `./terminal --detached`. Press Ctrl-b, then d to detach the outer client. To send a command to the Foundation floor, hold Ctrl and tap b twice, then release Ctrl and press the command key. For example, o selects the next pane when a room has two seats. Stopping the floor closes its attached client and the starter's outer session. The pane runs with the operator's ordinary user permissions.
 
 ## Site settings and mail history
 
@@ -110,7 +110,7 @@ printf '%s\n' \
 ./workplace status foundation
 ```
 
-`status` shows `ok      seat/Middle` as before. From Terminal, press Ctrl-b, then b, then n to move to the next window, Side, where Middle now sits alone.
+`status` shows `ok      seat/Middle` as before. From Terminal, hold Ctrl and tap b twice, then release Ctrl and press n. This moves to the next window, Side, where Middle now sits alone.
 
 For an example using a named harness, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
 
