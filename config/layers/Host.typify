@@ -5,6 +5,12 @@ file : ROOT.typify
 required!
 is : workplace-path = canonical-path | relative-path | "."
 is : workplace = /[A-Za-z0-9][A-Za-z0-9_-]*/
+is : floor-key = /[A-Za-z0-9][A-Za-z0-9_-]*/
+is : display-name = /[A-Za-z0-9][A-Za-z0-9 _()-]*/
+is : floor-houses = "offices" | "rooms"
+is : floor-enforcement = "enforced" | "unenforced"
+is : floor-socket = "run" | "tmux-default"
+is : smallest = /[1-9][0-9]*x[1-9][0-9]*/
 cell : configuration = shadow
 primitive : configure : text text
 writes : configure : configuration = put 1
@@ -14,12 +20,34 @@ rule : workdir <p> -> configure root <p>
 form : workdir : <canonical-path>
 does : workdir <canonical-path>
 count : workdir = 1
-primitive : server : workplace workplace-path
-effect : server = external
-stage : server = 0
-form : server : <workplace> : <workplace-path>
-does : server <workplace> <workplace-path>
-count : server = 1
+primitive : workplace : workplace
+effect : workplace = external
+stage : workplace = 0
+form : workplace : <workplace>
+does : workplace <workplace>
+count : workplace = 1
+cell : floors = shadow
+primitive : floor : floor-key display-name floor-houses floor-enforcement floor-socket workplace-path smallest
+writes : floor : floors = put 1
+stage : floor = 1
+cell : office-floors = shadow
+primitive : mark-office-floor : floor-key
+writes : mark-office-floor : office-floors = put 1 "declared"
+effect : mark-office-floor = state
+cell : direct-floors = shadow
+primitive : mark-direct-floor : floor-key
+writes : mark-direct-floor : direct-floors = put 1 "declared"
+effect : mark-direct-floor = state
+term : office-floor : floor-key display-name floor-enforcement floor-socket workplace-path smallest
+rule : office-floor <f> <n> <e> <s> <c> <m> -> floor <f> <n> offices <e> <s> <c> <m> ; mark-office-floor <f>
+form : floor : <floor-key> : <display-name> : offices : <floor-enforcement> : <floor-socket> : <workplace-path> : <smallest>
+does : office-floor <floor-key> <display-name> <floor-enforcement> <floor-socket> <workplace-path> <smallest>
+count : office-floor = 0..1 by 1
+term : direct-floor : floor-key display-name floor-enforcement floor-socket workplace-path smallest
+rule : direct-floor <f> <n> <e> <s> <c> <m> -> floor <f> <n> rooms <e> <s> <c> <m> ; mark-direct-floor <f>
+form : floor : <floor-key> : <display-name> : rooms : <floor-enforcement> : <floor-socket> : <workplace-path> : <smallest>
+does : direct-floor <floor-key> <display-name> <floor-enforcement> <floor-socket> <workplace-path> <smallest>
+count : direct-floor = 0..1 by 1
 end!
 
 declare : WorkplaceEnvironment

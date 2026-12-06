@@ -8,6 +8,11 @@ is : room-key = /[A-Za-z0-9][A-Za-z0-9_-]*/
 is : seat-key = /[A-Za-z0-9][A-Za-z0-9_-]*/
 is : display-name = /[A-Za-z0-9][A-Za-z0-9 _()-]*/
 is : layout = "even-horizontal" | "even-vertical" | "main-horizontal" | "main-vertical" | "tiled"
+is : floor-key = /[A-Za-z0-9][A-Za-z0-9_-]*/
+cell : office-floors = shadow
+primitive : house : floor-key office-key
+effect : house = external
+stage : house = 5
 cell : sessions = shadow
 primitive : session : office-key display-name
 writes : session : sessions = put 1
@@ -24,12 +29,13 @@ cell : arrangements = shadow
 primitive : arrange : office-key room-key layout
 writes : arrange : arrangements = put 2
 stage : arrange = 40
-term : office : office-key display-name
-rule : office <o> <n> -> session <o> <n>
-form : office : <office-key> = <display-name>
-does : office <office-key> <display-name>
+term : office : office-key display-name floor-key
+rule : office <o> <n> <f> -> house <f> <o> ; session <o> <n>
+form : office : <office-key> = <display-name> : <floor-key>
+does : office <office-key> <display-name> <floor-key>
 count : office = 1..*
 count : office = 0..1 by 1
+ensure : office : floor-declared = (bound office-floors <3>)
 term : room : office-key room-key display-name layout
 rule : room <o> <r> <n> <l> -> window <o> <r> <n> ; arrange <o> <r> <l>
 form : room : <office-key> / <room-key> = <display-name> : <layout>

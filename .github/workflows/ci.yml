@@ -83,21 +83,39 @@ jobs:
         run: ./workplace build
       - name: F1 up
         working-directory: ${{ runner.temp }}/fresh
-        run: ./workplace up
-      - name: F1 status shows the two seats in their room
+        run: ./workplace up foundation
+      - name: F1 Terminal connects to the Foundation server and reuses the same shell
         working-directory: ${{ runner.temp }}/fresh
         run: |
-          tmux -V
-          ./workplace status | tee "$RUNNER_TEMP/status.txt"
-          for line in 'ok      session/home' 'ok      seat/Left' 'ok      seat/Right'; do
-            grep -qxF "$line" "$RUNNER_TEMP/status.txt" || { echo "::error::status does not show: $line"; exit 1; }
+          ./workplace status foundation | tee "$RUNNER_TEMP/status.txt"
+          grep -qxF 'ok      seat/Shell' "$RUNNER_TEMP/status.txt"
+          grep -qxF 'ok      session/home' "$RUNNER_TEMP/status.txt"
+          floor=$(jq -er '.slots[(["socket-path"] | tojson)]' config/BUILD/RUN/foundation/state.json)
+          tmux -N -S "$floor" list-panes -a -F '#{window_name} #{pane_current_command}' > "$RUNNER_TEMP/panes.txt"
+          test "$(cat "$RUNNER_TEMP/panes.txt")" = 'Main bash'
+          ./terminal --detached
+          outer=.terminal/socket
+          pid=$(tmux -N -S "$outer" display-message -p '#{pid}')
+          test "$pid" != "$(tmux -N -S "$floor" display-message -p '#{pid}')"
+          test "$(tmux -N -S "$outer" show-options -gv status-left)" = 'Terminal '
+          test "$(tmux -N -S "$floor" show-options -gv status-left)" = 'Foundation '
+          tty=$(tmux -N -S "$outer" list-panes -a -F '#{pane_tty}')
+          for _ in {1..50}; do
+            [[ $(tmux -N -S "$floor" list-clients -F '#{client_tty}') == "$tty" ]] && break
+            sleep 0.1
           done
-          socket=$(find config/BUILD/RUN -maxdepth 1 -type s | head -n 1)
-          tmux -S "$socket" list-panes -a -F '#{window_name}' | tee "$RUNNER_TEMP/panes.txt"
-          test "$(grep -cxF Main "$RUNNER_TEMP/panes.txt")" = 2 || { echo "::error::the room Main does not hold two seats"; exit 1; }
+          test "$(tmux -N -S "$floor" list-clients -F '#{client_tty}')" = "$tty"
+          ./terminal --detached
+          test "$pid" = "$(tmux -N -S "$outer" display-message -p '#{pid}')"
       - name: F1 down
         working-directory: ${{ runner.temp }}/fresh
-        run: ./workplace down
+        run: |
+          ./workplace down foundation
+          for _ in {1..50}; do
+            tmux -N -S .terminal/socket has-session 2>/dev/null || break
+            sleep 0.1
+          done
+          if tmux -N -S .terminal/socket has-session 2>/dev/null; then exit 1; fi
       - name: F1 unbuild
         working-directory: ${{ runner.temp }}/fresh
         run: ./workplace unbuild
@@ -121,12 +139,12 @@ jobs:
           ./workplace help > /dev/null
           pin=$(sed -n 's/^frame_commit=//p' workplace)
           test "$(git -C frame rev-parse HEAD)" = "$pin" || { echo "::error::frame/ is not at the pin $pin"; exit 1; }
-      - name: F2 config/layers equals the frame's layers at the pin
+      - name: F2 the agent layer matches the pinned frame and both server configs are in the site
         run: |
-          test "$(ls config/layers | wc -l)" = 3
-          for file in config/layers/*; do
-            cmp "$file" "frame/layers/${file##*/}" || { echo "::error::$file differs from the frame's"; exit 1; }
-          done
+          cmp config/layers/Agents.typify frame/layers/Agents.typify
+          test "$(jq -r '.floors[].conf' config/workplace.json)" = floors/foundation.tmux.conf
+          test -f config/floors/foundation.tmux.conf
+          test -f config/terminal/terminal.tmux.conf
       - name: F3 the launcher refuses a frame at another commit
         run: |
           pin=$(sed -n 's/^frame_commit=//p' workplace)
@@ -264,13 +282,13 @@ jobs:
           unset TMUX TMUX_PANE
           fail() { echo "::error::T4 ($section): $1"; exit 1; }
           shows() {
-            ./workplace status > "$RUNNER_TEMP/status.txt" || { cat "$RUNNER_TEMP/status.txt"; fail "status exits non-zero"; }
+            ./workplace status foundation > "$RUNNER_TEMP/status.txt" || { cat "$RUNNER_TEMP/status.txt"; fail "status exits non-zero"; }
             for line in "$@"; do grep -qxF "$line" "$RUNNER_TEMP/status.txt" || { cat "$RUNNER_TEMP/status.txt"; fail "status does not show: $line"; }; done
           }
           panes() {
             local socket format=${1:-}
             [[ -n $format ]] || format='#{window_name} #{pane_current_command}'
-            socket=$(find config/BUILD/RUN -maxdepth 1 -type s | head -n 1)
+            socket=$(jq -er '.slots[(["socket-path"] | tojson)]' config/BUILD/RUN/foundation/state.json)
             tmux -S "$socket" list-panes -a -F "$format"
           }
           count() { test "$(panes | grep -c "^$1 ")" = "$2" || { panes; fail "the room $1 does not hold $2 seats"; }; }
@@ -278,19 +296,19 @@ jobs:
             section=$1
             case $section in
               "The start")
-                shows 'ok      session/home' 'ok      seat/Left' 'ok      seat/Right'
+                shows 'ok      session/home' 'ok      seat/Shell'
                 grep -q '^attach  tmux -S .* attach$' "$RUNNER_TEMP/status.txt" || fail "status shows no attach line"
+                count Main 1 ;;
+              "A second seat")
+                shows 'ok      seat/Shell' 'ok      seat/Middle'
                 count Main 2 ;;
-              "A third seat")
-                shows 'ok      seat/Left' 'ok      seat/Right' 'ok      seat/Middle'
-                count Main 3 ;;
               "Another command for a seat")
-                shows 'ok      seat/Right'
+                shows 'ok      seat/Shell'
                 for _ in $(seq 50); do panes | grep -qx 'Main top' && break; sleep 0.2; done
                 panes | grep -qx 'Main top' || { panes; fail "no seat of Main runs top"; } ;;
               "A second room")
-                shows 'ok      seat/Left' 'ok      seat/Right' 'ok      seat/Middle'
-                count Main 2
+                shows 'ok      seat/Shell' 'ok      seat/Middle'
+                count Main 1
                 count Side 1
                 panes '#{window_name} #{pane_title}' | grep -qx 'Side Middle' || { panes '#{window_name} #{pane_title}'; fail "Middle is not the seat in Side"; } ;;
               "The stop")

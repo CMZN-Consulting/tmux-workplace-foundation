@@ -1,29 +1,17 @@
 # Tmux Workplace Foundation
 
-This repository is a small workplace that you copy and start: your terminal splits into two side-by-side areas called seats, each running its own shell in a folder of its own. You describe the workplace in a few short text files, and [Tmux Workplace](https://github.com/CMZN-Consulting/tmux-workplace) (🏢 below) turns those files into a running tmux session, tmux being a program that shows several terminals inside one.
-
-```text
-  Left: a shell in seats/left        Right: a shell in seats/right
-+----------------------------------+----------------------------------+
-| $                                | $                                |
-|                                  |                                  |
-|                                  |                                  |
-+----------------------------------+----------------------------------+
-[Home] 0:Main*
-```
-
-Inside tmux, a session holds windows, which it shows one at a time, and a window holds panes. 🏢 calls them office, room and seat: the office Home is the session, the room Main is its window, and Left and Right are its two panes. The bar at the bottom names the session and its windows.
+This starter has two tmux servers. Terminal is the operator’s outer server. Its window connects to the Foundation floor server, where the Home office has one room, Main, and one seat, Shell. Shell runs Bash in `seats/shell`. You can detach and return to the same shell. Both servers use private sockets belonging to the clone. [Tmux Workplace](https://github.com/CMZN-Consulting/tmux-workplace) reads and builds the site plan.
 
 ## The start
 
-You need Linux on x86_64 with bash 5.2, jq 1.7, tmux 3.5a or later, git, curl, tar and the usual system programs (`setpriv`, `env`, `mkdir`, `cp`, `rm`, `sha256sum`, `stat`). `bash --version`, `jq --version` and `tmux -V` show which versions you have. Copy the workplace and enter it:
+The download below is for Linux on x86_64. You need bash 5.2, jq 1.7, tmux 3.5a or later, git, curl, tar and the usual system programs (`setpriv`, `env`, `mkdir`, `cp`, `rm`, `sha256sum`, `stat`). `bash --version`, `jq --version` and `tmux -V` show which versions you have. Copy the workplace and enter it:
 
 ```sh
 git clone https://github.com/CMZN-Consulting/tmux-workplace-foundation my-workplace
 cd my-workplace
 ```
 
-🏢 reads the text files with a program called the Typify reader. These commands download its release 1.0.0 into the folder `reader`, check that the download is exactly the published file, unpack it, and put it on your `PATH` for this terminal. The last command prints a line that begins with `1.0.0`:
+The frame reads the text files with a program called the Typify reader. These commands download its release 1.0.0 into the folder `reader`, check that the download is exactly the published file, unpack it, and put it on your `PATH` for this terminal. The last command prints a line that begins with `1.0.0`:
 
 ```sh
 mkdir reader
@@ -39,32 +27,26 @@ Now plan the workplace, build it, start it and ask how it is:
 ```sh
 ./workplace plan
 ./workplace build
-./workplace up
-./workplace status
+./workplace up foundation
+./workplace status foundation
 ```
 
-- `plan` reads the files under `config` and writes what it found to `config/PLAN`. The first time, `./workplace` also fetches 🏢 itself into the folder `frame`, at the one version that this repository names.
+- `plan` reads the files under `config` and writes what it found to `config/PLAN`. The first time, `./workplace` also fetches the frame into the folder `frame`, at the pinned version.
 - `build` checks the plan and writes what `up` needs to `config/BUILD`.
-- `up` starts the tmux session with its room and seats.
-- `status` says how each part is. Among its lines are `ok      session/home`, `ok      seat/Left` and `ok      seat/Right`, and one line that begins with `attach`.
+- `up foundation` starts the Foundation floor with its office, room and shell.
+- `status foundation` shows `ok      session/home` and `ok      seat/Shell`.
 
-To see the workplace, run the rest of the `attach` line in a terminal. It looks like this, with your own folder in place of the first dots and a name made from it in place of the second:
-
-```text
-tmux -S '…/my-workplace/config/BUILD/RUN/config-…' attach
-```
-
-Inside tmux, press Ctrl-b, let go, and then press an arrow key to move between seats. Press Ctrl-b, let go, and then d to leave tmux while the workplace keeps running.
+Open `./terminal` from an ordinary terminal window to start or rejoin Terminal. For a headless start, run `./terminal --detached`. Press Ctrl-b, then d to detach the outer client. To send a tmux prefix to the floor, press Ctrl-b, then b. Stopping the floor closes its attached client and the starter's outer session. The pane runs with the operator's ordinary user permissions.
 
 ## Three examples
 
-Run the examples in order, each after the one before, in the folder `my-workplace` and in the terminal where you ran the start, after leaving tmux. To see a result, run the `attach` line again.
+Run the examples in order, each after the one before, in the folder `my-workplace` and in the terminal where you ran the start, after leaving tmux. To see a result, open `./terminal` again.
 
 Each example changes a few files and then runs the same commands. `plan` comes first: if it prints an error, stop there, fix the file and run `plan` again, and the workplace keeps running as it was. Then `down` and `unbuild` stop the workplace and clear the old build, and `build`, `up` and `status` start it again.
 
-### A third seat
+### A second seat
 
-A seat takes two files and one line. The first file names the seat's folder and holds the line `agent : none`, which says that no kind of agent works in the seat: a kind, declared in a file of its own, would describe a program that works there by itself and what it may see. The second file names the seat's command. The line adds the seat to the room. Here a third seat, Middle, joins the room Main and gets its own folder, which `.keep` holds in git if you commit it:
+A seat takes two files and one line. The first file names the seat's folder and holds the line `agent : none`, which says that no kind of agent works in the seat: a kind, declared in a file of its own, would describe a program that works there by itself and what it may see. The second file names the seat's command. The line adds the seat to the room. Here a second seat, Middle, joins the room Main and gets its own folder, which `.keep` holds in git if you commit it:
 
 ```sh
 mkdir -p seats/middle 'config/programs/OFFICE[home]/ROOM[main]/SEAT[middle]/run'
@@ -73,30 +55,30 @@ printf '%s\n' 'agent : none' 'directory : seats/middle' > 'config/programs/OFFIC
 printf '%s\n' 'command : ["bash"]' > 'config/programs/OFFICE[home]/ROOM[main]/SEAT[middle]/run/START.typify'
 printf '%s\n' 'seat : Middle = home / main / middle' >> config/programs/STRUCTURE.typify
 ./workplace plan
-./workplace down
+./workplace down foundation
 ./workplace unbuild
 ./workplace build
-./workplace up
-./workplace status
+./workplace up foundation
+./workplace status foundation
 ```
 
-`status` now also shows `ok      seat/Middle`, and the room is split in three.
+`status` now also shows `ok      seat/Middle`, and the room is split in two.
 
 ### Another command for a seat
 
-A seat runs the command in its `run/START.typify`. Here Right runs `top`, which lists the machine's busiest programs, in place of a shell:
+A seat runs the command in its `run/START.typify`. Here Shell runs `top`, which lists the machine's busiest programs, in place of a shell:
 
 ```sh
-printf '%s\n' 'command : ["top"]' > 'config/programs/OFFICE[home]/ROOM[main]/SEAT[right]/run/START.typify'
+printf '%s\n' 'command : ["top"]' > 'config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify'
 ./workplace plan
-./workplace down
+./workplace down foundation
 ./workplace unbuild
 ./workplace build
-./workplace up
-./workplace status
+./workplace up foundation
+./workplace status foundation
 ```
 
-`status` still shows `ok      seat/Right`, and that seat now shows `top`. When a seat's program ends, for example when you press q in `top`, the seat keeps its pane, `status` shows it as `gone` instead of `ok`, and `./workplace restart` starts it again.
+`status` still shows `ok      seat/Shell`, and that seat now shows `top`. When a seat's program ends, for example when you press q in `top`, the seat keeps its pane, `status` shows it as `gone` instead of `ok`, and `./workplace restart foundation Shell` starts it again.
 
 ### A second room
 
@@ -106,29 +88,28 @@ A room is one more line in `config/programs/STRUCTURE.typify`. Here a room Side 
 mkdir -p 'config/programs/OFFICE[home]/ROOM[side]'
 mv 'config/programs/OFFICE[home]/ROOM[main]/SEAT[middle]' 'config/programs/OFFICE[home]/ROOM[side]/'
 printf '%s\n' \
-  'office : home = Home' \
+  'office : home = Home : foundation' \
   'room : home / main = Main : even-horizontal' \
   'room : home / side = Side : even-horizontal' \
-  'seat : Left = home / main / left' \
-  'seat : Right = home / main / right' \
+  'seat : Shell = home / main / shell' \
   'seat : Middle = home / side / middle' \
   > config/programs/STRUCTURE.typify
 ./workplace plan
-./workplace down
+./workplace down foundation
 ./workplace unbuild
 ./workplace build
-./workplace up
-./workplace status
+./workplace up foundation
+./workplace status foundation
 ```
 
-`status` shows `ok      seat/Middle` as before. Inside tmux, press Ctrl-b, let go, and then n to move to the next window, Side, where Middle now sits alone.
+`status` shows `ok      seat/Middle` as before. From Terminal, press Ctrl-b, then b, then n to move to the next window, Side, where Middle now sits alone.
 
 ## The stop
 
 When you are done, stop the workplace and clear its build:
 
 ```sh
-./workplace down
+./workplace down foundation
 ./workplace unbuild
 ```
 
@@ -136,29 +117,26 @@ When you are done, stop the workplace and clear its build:
 
 ## What is in this repository
 
-| File                                                                     | Its role                                                                                   |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `workplace`                                                              | the command you run: it fetches 🏢 at the one version it names and hands it your words     |
-| `config/workplace.json`                                                  | names the three language files under `config/layers` that this workplace uses              |
-| `config/tmux.conf`                                                       | tmux's settings for this workplace; empty, so tmux's own defaults hold                     |
-| `config/layers/Structure.typify`                                         | 🏢's language for offices, rooms and seats, copied exactly from the version named          |
-| `config/layers/Agents.typify`                                            | 🏢's language for a seat's folder and its kind of agent, copied exactly                    |
-| `config/layers/Host.typify`                                              | 🏢's language for a seat's command, copied exactly                                         |
-| `config/programs/STRUCTURE.typify`                                       | the office Home, its room Main and the seats Left and Right                                |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[left]/DIRECTORIES.typify`  | Left's folder, `seats/left`, and no kind of agent                                          |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[left]/run/START.typify`    | Left's command, `bash`                                                                     |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[right]/DIRECTORIES.typify` | Right's folder, `seats/right`, and no kind of agent                                        |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[right]/run/START.typify`   | Right's command, `bash`                                                                    |
-| `seats/left/.keep`                                                       | keeps Left's folder in git, which carries no empty folder                                  |
-| `seats/right/.keep`                                                      | keeps Right's folder in git                                                                |
-| `README.md`                                                              | this page                                                                                  |
-| `.github/workflows/ci.yml`                                               | the checks GitHub runs: the start on two tmux versions, this page's commands, and the rest |
-| `package.json`                                                           | names the formatter, a program that keeps these files' layout tidy, and its two commands   |
-| `bun.lock`                                                               | the exact versions of the formatter and its tools, written by Bun                          |
-| `.formatterignore`                                                       | tells the formatter to leave the copied language files as they are                         |
-| `.gitignore`                                                             | keeps what the commands write, the fetched 🏢 and the reader out of git                    |
-| `LICENSE`                                                                | the licence of this repository                                                             |
+The floor names its configuration file in `config/workplace.json`. The outer Terminal reads its own configuration when it starts. Sites can use the same floor settings. The site source contains the plan. Hostnames, SSH identities and the choice of headquarters belong to the workplace inventory.
 
-The folders `config/PLAN`, `config/BUILD`, `frame` and `reader` appear when you run the commands above, and git ignores them.
-
-The seats' folders lie outside `config`, because 🏢 refuses a seat's folder inside the configuration. The version of 🏢 stands in `workplace`; the reader's release and the sum that checks its download stand in this page's download commands. The formatter runs under Bun, a JavaScript runtime, and only checks the files' layout: `bun install` and then `bun run format:check`. Running the workplace needs neither.
+| File                                                                     | Purpose                                                              |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `workplace`                                                              | Fetches and checks the pinned frame, then runs the requested command |
+| `terminal`                                                               | Opens or rejoins the outer Terminal server                           |
+| `config/workplace.json`                                                  | Declares the Foundation floor and its language layers                |
+| `config/floors/foundation.tmux.conf`                                     | tmux settings for Foundation                                         |
+| `config/terminal/terminal.tmux.conf`                                     | tmux settings for Terminal                                           |
+| `config/layers/Structure.typify`                                         | The syntax for offices on floors, rooms and seats                    |
+| `config/layers/Host.typify`                                              | The syntax for floors, environment and seat commands                 |
+| `config/layers/Agents.typify`                                            | The pinned frame’s seat directory and agent declarations             |
+| `config/programs/STRUCTURE.typify`                                       | Home, Main and Shell                                                 |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/DIRECTORIES.typify` | Selects the shell’s directory                                        |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify`   | Starts Bash                                                          |
+| `seats/shell/.keep`                                                      | Keeps the seat’s empty starting directory in Git                     |
+| `README.md`                                                              | Setup and customization                                              |
+| `.github/workflows/ci.yml`                                               | Tests the site on two tmux versions and runs these examples          |
+| `package.json`                                                           | Formatter commands and dependency                                    |
+| `bun.lock`                                                               | Pinned formatter dependencies                                        |
+| `.formatterignore`                                                       | Declares which files the formatter skips                             |
+| `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools        |
+| `LICENSE`                                                                | Apache License 2.0                                                   |

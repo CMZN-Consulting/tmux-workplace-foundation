@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Open the operator's outer terminal on this site's Foundation floor.
+set -euo pipefail
+
+case "$#:${1-}" in
+  0:|1:--detached) ;;
+  *) echo 'usage: ./terminal [--detached]' >&2; exit 2 ;;
+esac
+if [[ -n ${TMUX:-} ]]; then
+  echo 'Open Terminal from a terminal outside tmux.' >&2
+  exit 2
+fi
+root=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+state=$root/config/BUILD/RUN/foundation/state.json
+if [[ ! -f $state ]]; then
+  echo 'Start the Foundation floor first with ./workplace up foundation.' >&2
+  exit 1
+fi
+floor=$(jq -er '.slots[(["socket-path"] | tojson)] | strings' "$state")
+office=$(jq -er '.slots[(["session","home"] | tojson)] | strings' "$state")
+run=$(jq -er '.slots[(["run"] | tojson)] | strings' "$state")
+if [[ $(tmux -N -S "$floor" show-options -qv -t "$office" @workplace) != "$run" ]]; then
+  echo 'The Home office no longer matches the running Foundation floor.' >&2
+  exit 1
+fi
+
+mkdir -pm 700 -- "$root/.terminal"
+outer=$root/.terminal/socket
+if ! tmux -N -S "$outer" has-session -t '=Terminal' 2>/dev/null; then
+  tmux -S "$outer" -f "$root/config/terminal/terminal.tmux.conf" \
+    new-session -d -s Terminal -n Foundation -- \
+    env -u TMUX tmux -N -S "$floor" attach-session -t "$office" ||
+    tmux -N -S "$outer" has-session -t '=Terminal'
+fi
+if [[ ${1-} != --detached ]]; then
+  exec tmux -N -S "$outer" attach-session -t '=Terminal'
+fi

@@ -3,5 +3,16 @@
     "layers/Structure.typify",
     "layers/Agents.typify",
     "layers/Host.typify"
+  ],
+  "floors": [
+    {
+      "key": "foundation",
+      "name": "Foundation",
+      "houses": "offices",
+      "enforced": false,
+      "socket": "run",
+      "conf": "floors/foundation.tmux.conf",
+      "smallest": "80x24"
+    }
   ]
 }

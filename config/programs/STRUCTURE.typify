@@ -1,4 +1,3 @@
-office : home = Home
+office : home = Home : foundation
 room : home / main = Main : even-horizontal
-seat : Left = home / main / left
-seat : Right = home / main / right
+seat : Shell = home / main / shell
