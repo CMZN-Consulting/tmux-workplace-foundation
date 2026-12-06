@@ -4,17 +4,17 @@ Start in a fresh, stopped Foundation clone with the Typify reader on your PATH. 
 
 ## Install the methods
 
-These revisions use the frame’s Start v3 declaration. Each exported `run/START.typify` selects `harness : claude` and supplies its native argument vector. [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
+These revisions use the seat argument syntax introduced in Start v3. This starter uses Start v4 with the same v1 seat adapter ABI. Each exported `run/START.typify` selects `harness : claude` and supplies its native argument vector. [Brainstorm Matrix](https://github.com/CMZN-Consulting/brainstorm-matrix) · [Simulation Matrix](https://github.com/CMZN-Consulting/simulation-matrix)
 
 ```sh
 mkdir -p matrices
 git clone https://github.com/CMZN-Consulting/brainstorm-matrix matrices/brainstorm-matrix
-git -C matrices/brainstorm-matrix checkout --quiet --detach 53db32ee40891900e3d16507f4684d97251b7b09
+git -C matrices/brainstorm-matrix checkout --quiet --detach 985748b85bc0c24ace15564b06c8eec913b0cdc4
 git clone https://github.com/CMZN-Consulting/simulation-matrix matrices/simulation-matrix
-git -C matrices/simulation-matrix checkout --quiet --detach 98e6b0a52de9e74064c1113dac758dc5d3e363b5
+git -C matrices/simulation-matrix checkout --quiet --detach 62a6abdfc18fbb56ead4252df37b802c80f25ffc
 ```
 
-If you redistribute a copied office independently, include the method’s applicable license and notices with it. Keep those files outside the parsed office program directory.
+Both methods publish their office exports under the MIT license. The registration block copies each full license and the method’s original README, including its credits, to `config/office-notices/`. Include the corresponding notices when redistributing an office independently. These documents sit beside the parsed configuration. A build also includes the frame’s Apache license and attribution notice in `config/BUILD/`. [Brainstorm credits](https://github.com/CMZN-Consulting/brainstorm-matrix/blob/985748b85bc0c24ace15564b06c8eec913b0cdc4/README.md#credit) · [Simulation license](https://github.com/CMZN-Consulting/simulation-matrix/blob/62a6abdfc18fbb56ead4252df37b802c80f25ffc/LICENSE.md)
 
 ## Register the adapter and the offices
 
@@ -28,13 +28,16 @@ Run this block once. It copies each reviewed export into the site and binds its 
   adapter=$(realpath -e -- frame/adapters/claude/bin/workplace-adapt-claude)
   test -x "$adapter"
   test -f "$adapter.json"
-  for path in config/programs/KINDS.typify config/programs/HARNESSES.typify config/offices; do
+  for path in config/programs/KINDS.typify config/programs/HARNESSES.typify config/offices config/office-notices; do
     if test -e "$path"; then echo "Use a fresh site. Found $path." >&2; exit 1; fi
   done
   jq -e '(.offices // []) == []' config/workplace.json > /dev/null
-  mkdir config/offices
+  mkdir config/offices config/office-notices
   for office in brainstorm simulation; do
-    cp -R "matrices/$office-matrix/workplace" "config/offices/$office"
+    method="matrices/$office-matrix"
+    cp -R "$method/workplace" "config/offices/$office"
+    mkdir "config/office-notices/$office"
+    cp "$method/LICENSE.md" "$method/README.md" "config/office-notices/$office/"
   done
   printf '%s\n' 'kind : claude' > config/programs/KINDS.typify
   jq -nr --arg adapter "$adapter" '"claude : " + ([$adapter, "--workplace-seat-v1"] | tojson)' \

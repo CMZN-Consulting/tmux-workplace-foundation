@@ -91,6 +91,9 @@ def verify(temp, mirrors):
     core_tools = 0
     for office, (baseline, count) in BASELINES.items():
         method = site / f"matrices/{office}-matrix"
+        notices = site / "config/office-notices" / office
+        for name in ("LICENSE.md", "README.md"):
+            assert (notices / name).read_bytes() == (method / name).read_bytes()
         starts = sorted((method / "workplace").rglob("START.typify"))
         assert len(starts) == count
         for start in starts:
@@ -115,6 +118,10 @@ def verify(temp, mirrors):
     assert len(expected) == 18 and core_tools == 6
 
     run("./workplace", "build")
+    for name in ("LICENSE", "NOTICE"):
+        assert (site / "config/BUILD" / name).read_bytes() == (
+            site / "frame" / name
+        ).read_bytes()
     try:
         run("./workplace", "up", "foundation")
         status = run("./workplace", "status", "foundation", capture=True).splitlines()

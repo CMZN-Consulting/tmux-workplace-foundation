@@ -114,6 +114,8 @@ printf '%s\n' \
 
 For a seat that launches a raw model harness through its dedicated adapter, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
 
+For native Claude, Codex or Antigravity CLI seats, the Start v4 declaration accepts `harness : claude`, `harness : codex` or `harness : agy`. Bind the selector in `config/programs/HARNESSES.typify` to the corresponding `frame/adapters/NAME/bin/workplace-adapt-NAME` absolute path and the `--workplace-seat-v1` argument. Each adapter launches its installed CLI on the seat’s terminal. Shell’s direct Bash startup remains the default. [Seat adapter guide](https://github.com/CMZN-Consulting/tmux-workplace/wiki/Write-a-seat-adapter)
+
 ## Adding a published office
 
 Brainstorm Matrix and Simulation Matrix each publish a `workplace/` export alongside their standalone method. Both can run on Foundation with one site binding for the packaged Claude adapter. The example installs both offices beside Shell and keeps each role’s model, effort, tools and startup prompt. [Add the two Matrix offices](examples/matrix-offices.md) · [Frame office manifest](https://github.com/CMZN-Consulting/tmux-workplace/blob/main/docs/offices.md)

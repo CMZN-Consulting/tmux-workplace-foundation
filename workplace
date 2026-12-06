@@ -4,7 +4,7 @@
 set -euo pipefail
 
 frame_url=https://github.com/CMZN-Consulting/tmux-workplace
-frame_commit=16c90b6b9c0fb6862147b06f7f88b793d28bc38c
+frame_commit=b59207ac7a9be6cbd5d6e8527971c37ff1c4af00
 
 clone=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 frame=$clone/frame
