@@ -104,6 +104,8 @@ printf '%s\n' \
 
 `status` shows `ok      seat/Middle` as before. From Terminal, press Ctrl-b, then b, then n to move to the next window, Side, where Middle now sits alone.
 
+For an example using a named harness, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
+
 ## The stop
 
 When you are done, stop the workplace and clear its build:
@@ -119,24 +121,33 @@ When you are done, stop the workplace and clear its build:
 
 The floor names its configuration file in `config/workplace.json`. The outer Terminal reads its own configuration when it starts. Sites can use the same floor settings. The site source contains the plan. Hostnames, SSH identities and the choice of headquarters belong to the workplace inventory.
 
-| File                                                                     | Purpose                                                              |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `workplace`                                                              | Fetches and checks the pinned frame, then runs the requested command |
-| `terminal`                                                               | Opens or rejoins the outer Terminal server                           |
-| `config/workplace.json`                                                  | Declares the Foundation floor and its language layers                |
-| `config/floors/foundation.tmux.conf`                                     | tmux settings for Foundation                                         |
-| `config/terminal/terminal.tmux.conf`                                     | tmux settings for Terminal                                           |
-| `config/layers/Structure.typify`                                         | The syntax for offices on floors, rooms and seats                    |
-| `config/layers/Host.typify`                                              | The syntax for floors, environment and seat commands                 |
-| `config/layers/Agents.typify`                                            | The pinned frame’s seat directory and agent declarations             |
-| `config/programs/STRUCTURE.typify`                                       | Home, Main and Shell                                                 |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/DIRECTORIES.typify` | Selects the shell’s directory                                        |
-| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify`   | Starts Bash                                                          |
-| `seats/shell/.keep`                                                      | Keeps the seat’s empty starting directory in Git                     |
-| `README.md`                                                              | Setup and customization                                              |
-| `.github/workflows/ci.yml`                                               | Tests the site on two tmux versions and runs these examples          |
-| `package.json`                                                           | Formatter commands and dependency                                    |
-| `bun.lock`                                                               | Pinned formatter dependencies                                        |
-| `.formatterignore`                                                       | Declares which files the formatter skips                             |
-| `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools        |
-| `LICENSE`                                                                | Apache License 2.0                                                   |
+| File                                                                     | Purpose                                                                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `workplace`                                                              | Fetches and checks the pinned frame, then runs the requested command   |
+| `terminal`                                                               | Opens or rejoins the outer Terminal server                             |
+| `config/workplace.json`                                                  | Declares the Foundation floor and its language layers                  |
+| `config/floors/foundation.tmux.conf`                                     | tmux settings for Foundation                                           |
+| `config/terminal/terminal.tmux.conf`                                     | tmux settings for Terminal                                             |
+| `config/layers/Structure.typify`                                         | The syntax for offices on floors, rooms and seats                      |
+| `config/layers/Host.typify`                                              | The syntax for floors, environment and seat commands                   |
+| `config/layers/Agents.typify`                                            | The pinned frame’s seat directory and agent declarations               |
+| `config/programs/STRUCTURE.typify`                                       | Home, Main and Shell                                                   |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/DIRECTORIES.typify` | Selects the shell’s directory                                          |
+| `config/programs/OFFICE[home]/ROOM[main]/SEAT[shell]/run/START.typify`   | Starts Bash                                                            |
+| `seats/shell/.keep`                                                      | Keeps the seat’s empty starting directory in Git                       |
+| `README.md`                                                              | Setup and customization                                                |
+| `.github/workflows/ci.yml`                                               | Tests the site on two tmux versions and runs these examples            |
+| `package.json`                                                           | Formatter commands and dependency                                      |
+| `bun.lock`                                                               | Pinned formatter dependencies                                          |
+| `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools          |
+| `LICENSE`                                                                | Apache License 2.0                                                     |
+| `examples/raw-completion.md`                                             | Adds an optional raw-completion seat beside Shell                      |
+| `tests/raw-completion.sh`                                                | Exercises the optional seat in a disposable clone with a dummy harness |
+| `scripts/format-site.py`                                                 | Runs the formatter against the assembled site and its tracked files    |
+| `tests/format-site.sh`                                                   | Checks formatting and failure handling with a second seat              |
+
+## Formatting
+
+Install Racket and Bun alongside the starter prerequisites. Run `./workplace --help` to fetch the pinned frame and `bun install --frozen-lockfile` for the formatter. Check out Typify v1.0.1 with `git clone --branch v1.0.1 --depth 1 https://github.com/CMZN-Consulting/typify .tools/typify`, or point `FORMATTER_TYPIFY_SOURCE` at an existing checkout of that release. Run `raco make .tools/typify/src/main.rkt` to speed up reader startup when using the default location.
+
+`bun run format:check` checks the tracked site and `bun run format` applies the shared formatter. The pinned frame assembles a temporary copy with its own generated root and the layers selected in `config/workplace.json`. The formatter formats those programs with the release's native printer and checks that every program still has the same meaning in the full site. Add new source files to Git before running either command.

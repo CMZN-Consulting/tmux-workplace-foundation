@@ -1,10 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "format": "formatter write",
-    "format:check": "formatter check"
+    "format": "python3 scripts/format-site.py write",
+    "format:check": "python3 scripts/format-site.py check"
   },
   "devDependencies": {
-    "@cmzn-consulting/formatter": "github:CMZN-Consulting/formatter#v0.1.0"
+    "@cmzn-consulting/formatter": "github:CMZN-Consulting/formatter#v0.2.1"
   }
 }

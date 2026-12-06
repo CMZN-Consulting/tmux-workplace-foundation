@@ -8,5 +8,6 @@
 /reader/
 # The formatter and its tools, installed by bun install.
 /node_modules/
+/.tools/
 # Socket of the outer Terminal server.
 /.terminal/

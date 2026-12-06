@@ -3,8 +3,10 @@
 set -euo pipefail
 
 case "$#:${1-}" in
-  0:|1:--detached) ;;
-  *) echo 'usage: ./terminal [--detached]' >&2; exit 2 ;;
+  0: | 1:--detached) ;;
+  *)
+    echo 'usage: ./terminal [--detached]' >&2; exit 2
+    ;;
 esac
 if [[ -n ${TMUX:-} ]]; then
   echo 'Open Terminal from a terminal outside tmux.' >&2
@@ -26,11 +28,11 @@ fi
 
 mkdir -pm 700 -- "$root/.terminal"
 outer=$root/.terminal/socket
-if ! tmux -N -S "$outer" has-session -t '=Terminal' 2>/dev/null; then
+if ! tmux -N -S "$outer" has-session -t '=Terminal' 2> /dev/null; then
   tmux -S "$outer" -f "$root/config/terminal/terminal.tmux.conf" \
     new-session -d -s Terminal -n Foundation -- \
-    env -u TMUX tmux -N -S "$floor" attach-session -t "$office" ||
-    tmux -N -S "$outer" has-session -t '=Terminal'
+    env -u TMUX tmux -N -S "$floor" attach-session -t "$office" \
+    || tmux -N -S "$outer" has-session -t '=Terminal'
 fi
 if [[ ${1-} != --detached ]]; then
   exec tmux -N -S "$outer" attach-session -t '=Terminal'

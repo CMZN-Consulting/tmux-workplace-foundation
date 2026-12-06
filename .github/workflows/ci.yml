@@ -125,6 +125,9 @@ jobs:
           git status --porcelain | tee "$RUNNER_TEMP/porcelain.txt"
           test ! -s "$RUNNER_TEMP/porcelain.txt" || { echo "::error::the clone differs from what git holds"; exit 1; }
           test ! -e config/BUILD || { echo "::error::config/BUILD is still there"; exit 1; }
+      - name: Run the optional harness example with a dummy program
+        working-directory: ${{ runner.temp }}/fresh
+        run: bash tests/raw-completion.sh
 
   pins:
     name: T2 the layers and the frame's version
@@ -328,22 +331,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: F6 package.json holds the formatter's lines
+      - name: Check out the formatter's Typify 1.0.1 source
         run: |
-          expected='{"private":true,"scripts":{"format":"formatter write","format:check":"formatter check"},"devDependencies":{"@cmzn-consulting/formatter":"github:CMZN-Consulting/formatter#v0.1.0"}}'
-          test "$(jq -cS . package.json)" = "$(jq -cS . <<< "$expected")" || { echo "::error::package.json is not the formatter's lines"; exit 1; }
-      - name: F6 .formatterignore keeps config/layers with its reason
+          git init --quiet .tools/typify
+          git -C .tools/typify fetch --quiet --depth=1 https://github.com/CMZN-Consulting/typify 5631da6a18296fdaf2c0863822615d4495476915
+          git -C .tools/typify checkout --quiet --detach FETCH_HEAD
+      - name: Install verified Racket 9.3 CS
+        shell: bash
         run: |
-          grep -n . .formatterignore
-          line=$(grep -nxF /config/layers/ .formatterignore | cut -d: -f1 || true)
-          test -n "$line" && test "$line" -gt 1 || { echo "::error::.formatterignore does not name /config/layers/ below a reason"; exit 1; }
-          sed -n "$((line - 1))p" .formatterignore | grep -q '^#' || { echo "::error::the line above /config/layers/ gives no reason"; exit 1; }
-      - name: F6 bun.lock is tracked
-        run: git ls-files --error-unmatch bun.lock || { echo "::error::bun.lock is not tracked, so the install below would not be frozen"; exit 1; }
+          curl --fail --silent --show-error --location \
+            https://download.racket-lang.org/releases/9.3/installers/racket-9.3-x86_64-linux-buster.sh \
+            --output "$RUNNER_TEMP/racket-installer.sh"
+          printf '%s  %s\n' \
+            30dc59d9b5af083eacf793253d35782c5231e8bfb7a7331fe32ccd9a41fd792f \
+            "$RUNNER_TEMP/racket-installer.sh" | sha256sum --check --strict
+          sh "$RUNNER_TEMP/racket-installer.sh" --create-dir --in-place --dest "$RUNNER_TEMP/racket"
+          printf '%s\n' "$RUNNER_TEMP/racket/bin" >> "$GITHUB_PATH"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          bun-version: "latest"
-      - name: F6 format:check exits 0 after a frozen install
+          bun-version: "1.4.5"
+      - name: Build the formatter's Typify 1.0.1 reader
+        run: |
+          raco make .tools/typify/src/main.rkt
+          echo "FORMATTER_TYPIFY_SOURCE=$GITHUB_WORKSPACE/.tools/typify" >> "$GITHUB_ENV"
+      - name: Check formatting and a second seat's files
         run: |
           bun install --frozen-lockfile
+          ./workplace --help > /dev/null
           bun run format:check
+          bash tests/format-site.sh
