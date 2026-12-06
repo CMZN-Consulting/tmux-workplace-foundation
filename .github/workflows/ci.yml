@@ -138,7 +138,7 @@ jobs:
         working-directory: ${{ runner.temp }}/fresh
         env:
           BASE_MODEL_HARNESS: ${{ runner.temp }}/base-model-harness
-          HARNESS_COMMIT: d3fe1286a5797ea39188dcd915df13d2fc1cf3a9
+          HARNESS_COMMIT: 6ed6007c82cf300b5c4ccbae422e68d3d8882b8f
         run: |
           git init --quiet "$BASE_MODEL_HARNESS"
           git -C "$BASE_MODEL_HARNESS" fetch --quiet --depth=1 https://github.com/CMZN-Consulting/base-model-harness "$HARNESS_COMMIT"
@@ -205,7 +205,7 @@ jobs:
         shell: python3 {0}
         run: |
           import re, subprocess
-          files = [f for f in subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0") if f and f not in ("LICENSE", "bun.lock")]
+          files = [f for f in subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0") if f and f not in ("LICENSE", "NOTICE", "bun.lock")]
           start = r"(?:^|(?<=[\s\"'=(,`<>:;|&{\[/]))"
           roots = r"home|Users|root|tmp|var|etc|opt|srv|mnt|media|usr|private|nix|run|Volumes|data|workspace|scratch|snap|proc|sys|boot|lib|bin|sbin|dev(?!/null\b)"
           up = r"(?:^|(?<=[\s\"'=(,`/:]))\.\.(?:[/]|$)"
@@ -232,7 +232,7 @@ jobs:
                       problems.append(f"{where}: the organisation's name outside a repository's URL")
           for problem in problems:
               print(f"::error::{problem}")
-          print(f"{len(files)} tracked files scanned besides LICENSE and bun.lock, {len(problems)} problems")
+          print(f"{len(files)} tracked files scanned besides LICENSE, NOTICE and bun.lock, {len(problems)} problems")
           raise SystemExit(1 if problems else 0)
       - name: T6 the README's file table and the tracked files are the same list
         run: |

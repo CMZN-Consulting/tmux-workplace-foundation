@@ -157,6 +157,7 @@ The floor names its configuration file in `config/workplace.json`. The outer Ter
 | `bun.lock`                                                               | Pinned formatter dependencies                                            |
 | `.gitignore`                                                             | Excludes generated builds, runtime files and downloaded tools            |
 | `LICENSE`                                                                | Apache License 2.0                                                       |
+| `NOTICE`                                                                 | Attribution notice                                                       |
 | `examples/matrix-offices.md`                                             | Adds two Matrix offices with one shared Claude adapter                   |
 | `examples/raw-completion.md`                                             | Adds an optional raw-completion seat beside Shell                        |
 | `tests/matrix-offices.py`                                                | Starts both office exports and checks every native role argument in tmux |

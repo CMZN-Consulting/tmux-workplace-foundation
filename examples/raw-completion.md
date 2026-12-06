@@ -1,6 +1,6 @@
 # Add an anonymous base-model seat
 
-Start from a fresh, stopped Foundation clone. This example adds a Raw seat beside Shell. Raw uses the `local-base` seat adapter distributed with [base-model-harness](https://github.com/CMZN-Consulting/base-model-harness/tree/d3fe1286a5797ea39188dcd915df13d2fc1cf3a9). The same harness also runs independently with `bun run raw-complete`.
+Start from a fresh, stopped Foundation clone. This example adds a Raw seat beside Shell. Raw uses the `local-base` seat adapter distributed with [base-model-harness](https://github.com/CMZN-Consulting/base-model-harness/tree/6ed6007c82cf300b5c4ccbae422e68d3d8882b8f). The same harness also runs independently with `bun run raw-complete`.
 
 Install Python 3 for adapter validation. Make Bun 1.3 or later available on the path from which you start Foundation. Set `BASE_MODEL_HARNESS` to an unpacked harness checkout containing `bin/workplace-adapt-raw` and its sibling `workplace-adapt-raw.json`. Set `MODEL_ENDPOINT` to your llama.cpp server origin, for example `http://127.0.0.1:8080`. The server operator chooses the model. Run the following commands from the Foundation clone.
 
