@@ -114,7 +114,7 @@ printf '%s\n' \
 
 For a seat that launches a raw model harness through its dedicated adapter, see [Add an anonymous base-model seat](examples/raw-completion.md). It starts from a separate fresh clone.
 
-For native Claude, Codex or Antigravity CLI seats, the Start v4 declaration accepts `harness : claude`, `harness : codex` or `harness : agy`. Bind the selector in `config/programs/HARNESSES.typify` to the corresponding `frame/adapters/NAME/bin/workplace-adapt-NAME` absolute path and the `--workplace-seat-v1` argument. Each adapter launches its installed CLI on the seat’s terminal. Shell’s direct Bash startup remains the default. [Seat adapter guide](https://github.com/CMZN-Consulting/tmux-workplace/wiki/Write-a-seat-adapter)
+For native Claude, Codex or Antigravity CLI seats, the Start v4 declaration accepts `harness : claude`, `harness : codex` or `harness : agy`. Declare a named agent kind in `config/programs/KINDS.typify` (for example `kind : claude`) and select it in the seat’s `DIRECTORIES.typify` (for example `agent : claude`, instead of `agent : none`), then bind the selector in `config/programs/HARNESSES.typify` to the corresponding `frame/adapters/NAME/bin/workplace-adapt-NAME` absolute path and the `--workplace-seat-v1` argument (adapter checks require Python 3 on the host). Each adapter launches its installed CLI on the seat’s terminal. Shell’s direct Bash startup remains the default. [Seat adapter guide](https://github.com/CMZN-Consulting/tmux-workplace/wiki/Write-a-seat-adapter)
 
 ## Adding a published office
 
@@ -168,6 +168,6 @@ The floor names its configuration file in `config/workplace.json`. The outer Ter
 
 ## Formatting
 
-Install Racket and Bun alongside the starter prerequisites. Run `./workplace --help` to fetch the pinned frame and `bun install --frozen-lockfile` for the formatter. Check out Typify v1.0.1 with `git clone --branch v1.0.1 --depth 1 https://github.com/CMZN-Consulting/typify .tools/typify`, or point `FORMATTER_TYPIFY_SOURCE` at an existing checkout of that release. Run `raco make .tools/typify/src/main.rkt` to speed up reader startup when using the default location.
+Install Python 3.10 or later, Racket and Bun alongside the starter prerequisites. Run `./workplace --help` to fetch the pinned frame and `bun install --frozen-lockfile` for the formatter. Check out Typify v1.0.1 with `git clone --branch v1.0.1 --depth 1 https://github.com/CMZN-Consulting/typify .tools/typify`, or point `FORMATTER_TYPIFY_SOURCE` at an existing checkout of that release. Run `raco make .tools/typify/src/main.rkt` to speed up reader startup when using the default location.
 
 `bun run format:check` checks the tracked site and `bun run format` applies the shared formatter. The pinned frame assembles a temporary copy with its own generated root and the layers selected in `config/workplace.json`. The formatter formats those programs with the release's native printer and checks that every program still has the same meaning in the full site. Add new source files to Git before running either command.
