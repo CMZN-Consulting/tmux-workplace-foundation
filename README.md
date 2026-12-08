@@ -131,7 +131,7 @@ When you are done, stop the workplace and clear its build:
 ./workplace unbuild
 ```
 
-`down` ends the tmux session and its seats. `unbuild` removes `config/BUILD`. 🏢 also keeps a small folder of its own state for the workplace in your user's state folder, and `unbuild` leaves it there.
+`down` ends the tmux session and its seats. `unbuild` removes `config/BUILD`. Tmux Workplace also keeps a small folder of its own state for the workplace in your user's state folder, and `unbuild` leaves it there.
 
 ## What is in this repository
 
@@ -171,3 +171,7 @@ The floor names its configuration file in `config/workplace.json`. The outer Ter
 Install Python 3.10 or later, Racket and Bun alongside the starter prerequisites. Run `./workplace --help` to fetch the pinned frame and `bun install --frozen-lockfile` for the formatter. Check out Typify v1.0.1 with `git clone --branch v1.0.1 --depth 1 https://github.com/CMZN-Consulting/typify .tools/typify`, or point `FORMATTER_TYPIFY_SOURCE` at an existing checkout of that release. Run `raco make .tools/typify/src/main.rkt` to speed up reader startup when using the default location.
 
 `bun run format:check` checks the tracked site and `bun run format` applies the shared formatter. The pinned frame assembles a temporary copy with its own generated root and the layers selected in `config/workplace.json`. The formatter formats those programs with the release's native printer and checks that every program still has the same meaning in the full site. Add new source files to Git before running either command.
+
+## License
+
+Tmux Workplace Foundation is distributed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
