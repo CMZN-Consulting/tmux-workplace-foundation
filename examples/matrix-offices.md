@@ -9,12 +9,12 @@ These revisions use the seat argument syntax introduced in Start v3. This starte
 ```sh
 mkdir -p matrices
 git clone https://github.com/CMZN-Consulting/brainstorm-matrix matrices/brainstorm-matrix
-git -C matrices/brainstorm-matrix checkout --quiet --detach 008c51618f7c74ea6b33c0c2f9473462c4ae5fdc
+git -C matrices/brainstorm-matrix checkout --quiet --detach a5976dad39cc1a99ecf777f19a788d84111c6ed2
 git clone https://github.com/CMZN-Consulting/simulation-matrix matrices/simulation-matrix
-git -C matrices/simulation-matrix checkout --quiet --detach 3dcb1b0879b4bde16253bf9b9bfa209a8c9e041b
+git -C matrices/simulation-matrix checkout --quiet --detach 5b50c88cb7f5dce04f726cdaa4d2f42bd0a6df87
 ```
 
-Both methods publish their office exports under the MIT license. The registration block copies each full license and the method’s original README, including its credits, to `config/office-notices/`. Include the corresponding notices when redistributing an office independently. These documents sit beside the parsed configuration. A build also includes the frame’s Apache license and attribution notice in `config/BUILD/`. [Brainstorm credits](https://github.com/CMZN-Consulting/brainstorm-matrix/blob/008c51618f7c74ea6b33c0c2f9473462c4ae5fdc/README.md#credit) · [Simulation license](https://github.com/CMZN-Consulting/simulation-matrix/blob/3dcb1b0879b4bde16253bf9b9bfa209a8c9e041b/LICENSE.md)
+Both methods publish their office exports under the MIT license. The registration block copies each full license and the method’s original README, including its credits, to `config/office-notices/`. Include the corresponding notices when redistributing an office independently. These documents sit beside the parsed configuration. A build also includes the frame’s Apache license and attribution notice in `config/BUILD/`. [Brainstorm credits](https://github.com/CMZN-Consulting/brainstorm-matrix/blob/a5976dad39cc1a99ecf777f19a788d84111c6ed2/README.md#credit) · [Simulation license](https://github.com/CMZN-Consulting/simulation-matrix/blob/5b50c88cb7f5dce04f726cdaa4d2f42bd0a6df87/LICENSE.md)
 
 ## Register the adapter and the offices
 
